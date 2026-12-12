@@ -25,6 +25,8 @@ Situs statis (tanpa server, tanpa build step, tanpa library CDN). Mahasiswa meng
 
 **Rollback.** Di GitHub: *Commits* → pilih commit sebelum masalah → *Revert*.
 
+**Sesi 8 · Written Defence (v0.9.3, 12 Des 2026).** Satu halaman (hlm. 2): tiga blok P1–P3 = pertanyaan (disalin mahasiswa dari umpan balik 2), jawaban ±250 kata, halaman rujukan. Pertanyaan per mahasiswa tidak pernah masuk repo. Tidak ada workbook PPT; `tools/extracts/S8.md` dibangkitkan dari spec.
+
 ## Struktur
 
 ```

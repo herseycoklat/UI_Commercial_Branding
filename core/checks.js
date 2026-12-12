@@ -304,6 +304,20 @@
     return out;
   };
 
+  /* v0.9.3 (S8, 12 Des): written defence. Per blok: pertanyaan disalin, jawaban, halaman rujukan. Panjang ±250 kata = warn saja. */
+  CB.checks.S8 = function (data) {
+    var c = cur(data, "S8"), out = [];
+    [1, 2, 3].forEach(function (n) {
+      var q = txt(c["s8.p2.q" + n]), a = txt(c["s8.p2.a" + n]), r = txt(c["s8.p2.r" + n]);
+      var w = a ? a.split(/\s+/).filter(Boolean).length : 0;
+      out.push({ group: "i20", key: "q" + n, label: q ? "P" + n + ": pertanyaan disalin." : "P" + n + ": salin pertanyaan " + n + " dari umpan balik 2.", where: "S8 · hlm. 2", state: q ? "ok" : "no" });
+      out.push({ group: "i20", key: "a" + n, label: a ? "P" + n + ": jawaban ditulis (" + w + " kata)." : "P" + n + ": jawaban masih kosong.", where: "S8 · hlm. 2", state: a ? "ok" : "no" });
+      if (a && (w < 120 || w > 450)) out.push({ group: "i20", key: "w" + n, label: "P" + n + ": " + w + " kata. Targetnya sekitar 250.", where: "S8 · hlm. 2", state: "warn" });
+      out.push({ group: "i20", key: "r" + n, label: r ? "P" + n + ": halaman rujukan ditulis." : "P" + n + ": tulis minimal satu halaman yang kamu tunjuk, mis. Session 5 page 4.", where: "S8 · hlm. 2", state: r ? "ok" : "no" });
+    });
+    return out;
+  };
+
   /* v0.9.0 (S7): hlm. 2 test plan · hlm. 4 revision log · hlm. 5 governance · hlm. 9 pitch view. Hanya hal yang bisa dicek mesin. */
   CB.checks.S7 = function (data) {
     var c = cur(data, "S7"), out = [];
@@ -407,7 +421,7 @@
   CB.CORE_TOTAL = 9;
   /* v0.7.0: jumlah hal inti = hal inti sesi yang sudah dirilis (S1–S4 = 9, + S5 = 12). Angka per sesi tetap di sini supaya
    * halaman sesi lama (yang tidak memuat spec S5) tetap menulis angka yang sama dengan beranda. */
-  var CORE_COUNT = { S1: 1, S2: 3, S3: 2, S4: 3, S5: 3, S6: 3, S7: 4 };
+  var CORE_COUNT = { S1: 1, S2: 3, S3: 2, S4: 3, S5: 3, S6: 3, S7: 4, S8: 1 };
   CB.coreTotal = function () {
     var n = 0;
     Object.keys(CORE_COUNT).forEach(function (sid) { if (sid <= "S4" || !CB.isReleased || CB.isReleased(sid)) n += CORE_COUNT[sid]; });
@@ -421,7 +435,7 @@
   /* Rantai sembilan hal inti S1–S4 berurutan (n 1…9), hanya sesi yang dirilis (atau mode pratinjau). */
   CB.coreChain = function (data) {
     var out = [];
-    ["S1", "S2", "S3", "S4", "S5", "S6", "S7"].forEach(function (sid) {
+    ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"].forEach(function (sid) {
       var spec = (CB.specs || {})[sid], fn = CB.checks[sid];
       if (!spec || !spec.core || !fn || (CB.isReleased && !CB.isReleased(sid))) return;
       var rows = fn(data || CB.data, spec.pages.map(function (p) { return p.p; }));

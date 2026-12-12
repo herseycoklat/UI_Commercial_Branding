@@ -63,10 +63,13 @@
       "hide_release_date": true
     },
     "S8": {
-      "title": "",
+      "title": "Written Defence",
       "week": "Final",
       "release": "2026-11-30T00:00:00+07:00",
-      "due": "2026-12-07T23:59:00+07:00"
+      "due": "2026-12-17T23:59:00+07:00",
+      "no_upload_deadline": true,
+      "deadline_note": "batas akhir: Kamis 17 Desember 23.59 WIB, bersama pitch view final",
+      "hide_release_date": true
     }
   },
   "note": "Judul S3-S8 diisi saat halaman sesi itu dibangun, dari judul cover workbook-nya."
