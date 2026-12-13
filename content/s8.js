@@ -13,7 +13,7 @@ window.CB = window.CB || {}; CB.content = CB.content || {};
           "<li>Point to at least one page, e.g. Session 5 page 4. If you change a page because of a question, log it on Session 7 page 4.</li>" +
           "<li>\"We don't know yet\" is a valid answer, with what you will do, who, and by when.</li></ul>" },
         why: "<p><b class='k'>Kenapa halaman ini penting:</b> pitch view menunjukkan <i>apa</i> rencanamu; defence menunjukkan kamu tahu <i>kenapa</i>. Tiga pertanyaanmu disusun dari halamanmu sendiri, Sesi 1–7, jadi tidak ada jawaban hafalan. Jawab dengan kata-katamu sendiri dan tunjuk halamannya.</p>" +
-          "<p>Pertanyaannya ada di dokumen umpan balik 2. Salin tiap pertanyaan ke kotaknya, tulis jawabannya, lalu unduh file dan kirim seperti biasa. Jawaban ikut tersimpan di file yang sama dengan Sesi 1–7.</p>"
+          "<p>Pertanyaannya ada di dokumen umpan balik 2. Baca tiap pertanyaan di sana, tulis jawabannya di sini (P1 untuk pertanyaan 1, dan seterusnya), lalu unduh file dan kirim seperti biasa. Jawaban ikut tersimpan di file yang sama dengan Sesi 1–7.</p>"
       }
     }
   };

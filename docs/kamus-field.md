@@ -290,17 +290,14 @@ Terkunci: ya, 25 ID
 
 Hal inti: 20. Written defence (hlm. 2)
 
-Terkunci: ya, 9 ID
+Terkunci: ya, 6 ID
 
 | Hlm | ID | Label | Tipe | Peran | Kunci |
 |---|---|---|---|---|---|
-| 2 | `s8.p2.q1` | P1 · THE CHAIN · THE QUESTION | longtext | HAL INTI | ya |
 | 2 | `s8.p2.a1` | P1 · THE CHAIN · YOUR ANSWER (ABOUT 250 WORDS) | longtext | HAL INTI | ya |
 | 2 | `s8.p2.r1` | P1 · THE CHAIN · PAGE YOU POINT TO | text | HAL INTI | ya |
-| 2 | `s8.p2.q2` | P2 · A DECISION · THE QUESTION | longtext | HAL INTI | ya |
 | 2 | `s8.p2.a2` | P2 · A DECISION · YOUR ANSWER (ABOUT 250 WORDS) | longtext | HAL INTI | ya |
 | 2 | `s8.p2.r2` | P2 · A DECISION · PAGE YOU POINT TO | text | HAL INTI | ya |
-| 2 | `s8.p2.q3` | P3 · WHAT IS NOT FINISHED · THE QUESTION | longtext | HAL INTI | ya |
 | 2 | `s8.p2.a3` | P3 · WHAT IS NOT FINISHED · YOUR ANSWER (ABOUT 250 WORDS) | longtext | HAL INTI | ya |
 | 2 | `s8.p2.r3` | P3 · WHAT IS NOT FINISHED · PAGE YOU POINT TO | text | HAL INTI | ya |
 
