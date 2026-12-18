@@ -73,6 +73,17 @@
     return wrap;
   }
 
+  /* v0.9.5 kunci final: tanpa data di browser, satu-satunya jalan masuk = buka file JSON. */
+  function finalEntry(main) {
+    var card = U.el("section", { class: "card", id: "impor" });
+    card.appendChild(U.el("h2", { text: "Buka file kerjamu" }));
+    card.appendChild(U.el("p", { class: "lead", text: "Kelas sudah selesai. Pilih file .json terakhir yang kamu unduh dari app ini. Isinya bisa kamu baca dan unduh sebagai PDF per sesi, tapi tidak bisa diubah." }));
+    var row = U.el("div"); row.style.marginTop = "12px";
+    row.appendChild(importButton("Buka file (.json)"));
+    card.appendChild(row);
+    main.appendChild(card);
+  }
+
   function identityForm(main) {
     var card = U.el("section", { class: "card" });
     card.appendChild(U.el("h2", { text: "Masuk ke workbook" }));
@@ -169,6 +180,7 @@
       CB.modal({ title: "Keluar dari NIM " + id.nim + "?", paras: warn.concat(["Mahasiswa lain bisa masuk dengan NIM-nya sendiri di perangkat ini."]), buttons: [{ label: "Batal", value: false, cls: "ghost" }, { label: "Keluar", value: true, cls: "primary" }] })
         .then(function (ok) { if (ok) { CB.signOut(); render(); } });
     };
+    if (CB.finalLocked) { sv.style.display = "none"; out.textContent = "Buka file mahasiswa lain"; }
     row.appendChild(sv); row.appendChild(msg); row.appendChild(out);
     card.appendChild(row);
     main.appendChild(card);
@@ -177,11 +189,14 @@
     var how = U.el("section", { class: "card", id: "impor" });
     how.appendChild(U.el("h2", { text: "Cara kerja" }));
     var ol = U.el("ol", { class: "steps" });
-    ["Buka sesi, isi halaman workbook-nya. Isianmu tersimpan otomatis di browser ini.",
+    (CB.finalLocked ? ["Kelas sudah selesai. Isian di semua sesi <b>tidak bisa diubah lagi</b>, dan tidak ada pengumpulan baru.",
+      "Untuk membuka file terakhirmu (mis. di browser atau laptop lain), tekan <b>Lanjutkan dari file</b> dan pilih file .json-nya.",
+      "Buka sesi, lalu tekan <b>Cetak / Simpan PDF</b> untuk menyimpan workbook sesi itu sebagai PDF."
+    ] : ["Buka sesi, isi halaman workbook-nya. Isianmu tersimpan otomatis di browser ini.",
       "Tekan <b>Submit</b> di halaman sesi. App mengunduh satu file .json berisi semua sesimu.",
       "Kumpulkan file TERBARU lewat Google Form" + (CB.config.form_url ? " (<a href='" + U.esc(CB.config.form_url) + "' target='_blank' rel='noopener'>buka Form</a>)" : "") + ", pilih minggunya.",
       "Minggu berikutnya, kalau pindah perangkat atau browser, tekan <b>Lanjutkan dari file</b> dan pilih file terakhirmu."
-    ].forEach(function (t) { ol.appendChild(U.el("li", null, t)); });
+    ]).forEach(function (t) { ol.appendChild(U.el("li", null, t)); });
     how.appendChild(ol);
     how.appendChild(U.el("div", { class: "banner info" }, "Hasil kerjamu dibaca dan dinilai dengan bantuan AI. Dosen membaca ulang bila kamu meminta atau bila sistem menandai."));
     var ir = U.el("div"); ir.style.marginTop = "6px"; ir.appendChild(importButton("Lanjutkan dari file (.json)"));
@@ -278,7 +293,7 @@
     CB.renderTopbar(top, "Halaman utama");
     if (!CB.storageOK) main.appendChild(U.el("div", { class: "banner err" }, "Browser ini memblokir penyimpanan lokal (mis. mode privat). Isianmu hilang saat tab ditutup. Pakai browser biasa, atau unduh file sesering mungkin."));
     if (/perlu=identitas/.test(location.search) && !CB.data) main.appendChild(U.el("div", { class: "banner info", text: "Isi identitas dulu sebelum membuka halaman sesi." }));
-    if (CB.data) dashboard(main, notice); else identityForm(main);
+    if (CB.data) dashboard(main, notice); else if (CB.finalLocked) finalEntry(main); else identityForm(main);
   }
 
   CB.bootHub = function () {

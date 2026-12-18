@@ -3,6 +3,10 @@
   "cohort": "2026-ganjil",
   "timezone_note": "Semua tanggal ditulis dengan zona +07:00 (WIB).",
   "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSfk2kFTHaMPj-MEhDffyNrt4SKLEBoeQMwWANR8ntMyDqWP3g/viewform",
+  "final_lock": {
+    "from": "2026-12-18T00:00:00+07:00",
+    "note": "Sejak tanggal ini semua isian hanya-baca: mahasiswa hanya bisa membuka file JSON dan Cetak / Simpan PDF. Hapus blok ini (atau mundurkan tanggalnya) untuk membuka kembali."
+  },
   "sessions": {
     "S1": {
       "title": "Commercial Brand Audit",

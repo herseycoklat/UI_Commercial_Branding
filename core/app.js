@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "0.9.4";
+  var APP_VERSION = "0.9.5";
   var SCHEMA = "cb-student/1";
   var KEY_ACTIVE = "cb_active_nim";
   var KEY_PREFIX = "cb_student_";
@@ -175,8 +175,9 @@
   /* ---------- simpan / muat ---------- */
   var saveTimer = null, saveListeners = [];
   CB.onSave = function (fn) { saveListeners.push(fn); };
-  function saveNow() {
+  function saveNow(force) {
     if (!CB.data) return;
+    if (CB.finalLocked && force !== true) return; // v0.9.5: kunci final, hanya impor yang menulis
     CB.data.saved_at = isoLocal();
     var nim = CB.data.identifier.nim, txt = JSON.stringify(CB.data);
     var ok = lsSet(KEY_PREFIX + nim, txt);
@@ -186,8 +187,8 @@
     }
     saveListeners.forEach(function (fn) { fn(ok); });
   }
-  CB.save = function () { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 350); };
-  CB.saveNow = saveNow;
+  CB.save = function () { if (CB.finalLocked) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 350); };
+  CB.saveNow = function () { saveNow(); };
   CB.loadLocal = function (nim) {
     var raw = lsGet(KEY_PREFIX + nim);
     if (!raw) return null;
@@ -231,7 +232,7 @@
   CB.setActive = function (nim) { lsSet(KEY_ACTIVE, nim); };
   CB.signOut = function () { saveNow(); lsDel(KEY_ACTIVE); CB.data = null; };
   CB.hasUnexported = function () {
-    if (!CB.data) return false;
+    if (!CB.data || CB.finalLocked) return false;
     var last = lsGet(KEY_EXPORTED + CB.data.identifier.nim);
     if (!last) return Object.keys(CB.data.sessions).some(function (k) { return Object.keys(CB.data.sessions[k].current).length; }) || CB.data.leadership_log.entries.length > 0;
     return CB.data.saved_at > last;
@@ -283,6 +284,54 @@
     saveNow();
   };
 
+  /* ---------- kunci final (v0.9.5, Fai 18 Des 2026) ----------
+   * config/course.json "final_lock": { "from": ISO } -> sejak waktu itu semua isian hanya-baca.
+   * Yang tetap jalan: Lanjutkan dari file (impor JSON) dan Cetak / Simpan PDF.
+   * Penjaga data: setField, save, submitSession tidak menulis apa pun; hanya acceptImport (saveNow(true)).
+   * Penjaga layar: setiap input/textarea/select yang muncul (juga yang dirender ulang) dibuat readOnly/disabled;
+   * tombol tambah/hapus disembunyikan lewat CSS (.final-lock di <html>). */
+  CB.finalLocked = false;
+  var LOCK_SEL = "input,textarea,select,[contenteditable],.mappt";
+  var TEXTLIKE = /^(|text|email|number|search|tel|url|date|time|datetime-local|month|week)$/;
+  function lockEl(e) {
+    if (e.closest && (e.closest(".modal-back") || e.closest("[data-final-ok]"))) return;
+    var tag = e.tagName, t = (e.getAttribute("type") || "").toLowerCase();
+    if (tag === "INPUT" && t === "file") return;
+    if (e.classList && e.classList.contains("mappt")) { e.setAttribute("tabindex", "-1"); return; }
+    if (e.hasAttribute("contenteditable")) { if (e.getAttribute("contenteditable") !== "false") e.setAttribute("contenteditable", "false"); return; }
+    if (tag === "TEXTAREA" || (tag === "INPUT" && TEXTLIKE.test(t))) { if (!e.readOnly) e.readOnly = true; return; }
+    if (!e.disabled) e.disabled = true;
+  }
+  function lockTree(n) {
+    if (!n || n.nodeType !== 1) return;
+    if (n.matches && n.matches(LOCK_SEL)) lockEl(n);
+    var l = n.querySelectorAll(LOCK_SEL);
+    for (var i = 0; i < l.length; i++) lockEl(l[i]);
+  }
+  function applyFinalLock() {
+    var fl = CB.config && CB.config.final_lock, t = fl && fl.from ? Date.parse(fl.from) : NaN;
+    CB.finalLocked = !isNaN(t) && Date.now() >= t;
+    if (!CB.finalLocked) return;
+    document.documentElement.classList.add("final-lock");
+    lockTree(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.type === "childList") m.addedNodes.forEach(lockTree); else lockTree(m.target);
+      });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["readonly", "disabled", "contenteditable"] });
+    // jalur cadangan: ketikan/tempel/seret yang lolos tetap ditolak
+    ["beforeinput", "paste", "drop", "cut"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        var x = e.target;
+        if (x && x.closest && !x.closest(".modal-back,[data-final-ok]") && x.matches("textarea,input:not([type=file]),[contenteditable]")) e.preventDefault();
+      }, true);
+    });
+  }
+  CB.finalLockText = function () {
+    var fl = (CB.config && CB.config.final_lock) || {};
+    return fl.message || "<b>Kelas sudah selesai, workbook dikunci.</b> Isian tidak bisa diubah lagi. Kamu tetap bisa membuka file JSON-mu lewat <b>Lanjutkan dari file</b> di halaman utama, lalu mengunduh PDF lewat <b>Cetak / Simpan PDF</b> di halaman tiap sesi.";
+  };
+
   /* ---------- config & rilis ---------- */
   CB.preview = (function () {
     try {
@@ -302,6 +351,7 @@
     }
     return Promise.all([get("config/course.json"), get("config/projects.json")]).then(function (r) {
       CB.config = r[0]; CB.projects = r[1].projects || []; CB.groupAliases = r[1].aliases || {};
+      applyFinalLock();
       return CB.config;
     });
   };
@@ -359,6 +409,7 @@
   /* ---------- field ---------- */
   CB.getField = function (sessId, fid) { return sess(sessId).current[fid]; };
   CB.setField = function (sessId, fid, val) {
+    if (CB.finalLocked) return;
     var s = sess(sessId);
     s.current[fid] = val;
     if (s.versions.length) s.changed_since_submit = true;
@@ -380,6 +431,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
   }
   CB.submitSession = function (sessId, checks) {
+    if (CB.finalLocked) return null;
     var s = sess(sessId);
     var now = new Date();
     s.versions.push({
@@ -423,7 +475,7 @@
     var nim = d.identifier.nim, local = CB.loadLocal(nim);
     function go() {
       CB.backupLocal(nim, "sebelum impor file (disimpan " + d.saved_at + ")");
-      CB.data = d; CB.setActive(nim); saveNow();
+      CB.data = d; CB.setActive(nim); saveNow(true);
       lsSet(KEY_EXPORTED + nim, CB.data.saved_at);
     }
     var older = !!(local && local.saved_at && d.saved_at && new Date(d.saved_at).getTime() < new Date(local.saved_at).getTime());
@@ -501,6 +553,10 @@
     host.innerHTML =
       '<div class="brand">Workbook · Capstone: Commercial Branding<small>' + esc(subtitle || "") + "</small></div>" +
       (id ? '<div class="whois"><b>' + esc(id.full_name) + "</b> · NIM " + esc(id.nim) + "<br>" + esc(id.group_id) + " · " + esc(id.project_name) + "</div>" : "");
+    if (CB.finalLocked && !document.getElementById("finalbanner")) {
+      var fb = el("div", { class: "banner finalbanner", id: "finalbanner", role: "status" }, CB.finalLockText());
+      host.parentNode.insertBefore(fb, host.nextSibling);
+    }
   };
   /* Tab: Workbook sesi | Leadership Log. Leadership Log terbuka sejak S1 dan ikut di setiap file. */
   CB.renderTabs = function (host, sessId, active) {

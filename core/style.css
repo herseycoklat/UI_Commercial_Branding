@@ -650,3 +650,15 @@ ol.chain li.done .chainst{color:var(--ok);}
 @media (max-width:760px){ .pvbody{grid-template-columns:1fr;} }
 .pvcheck .pvref{margin:0 0 10px; padding:6px 10px; border-left:3px solid var(--terra); background:#FBF7F2;}
 .pvcheck .pvref .shownhead b{font-size:12px; font-weight:normal; font-style:italic;}
+
+/* v0.9.5 kunci final (18 Des 2026): isian hanya-baca; impor JSON dan Cetak / Simpan PDF tetap jalan */
+.banner.finalbanner { background: #fff4e0; border: 1px solid #e0b060; color: #5a3d00; margin: 10px 0 14px; }
+.final-lock .addbtn,
+.final-lock .iconbtn:not([title="Salin tautan lengkap"]),
+.final-lock .leavewarn { display: none !important; }
+.final-lock .mappt { pointer-events: none; }
+.final-lock textarea[readonly],
+.final-lock input[readonly] { background: #f6f5f1; cursor: default; }
+.final-lock select:disabled,
+.final-lock input:disabled { opacity: 1; color: inherit; cursor: default; }
+@media print { .banner.finalbanner { display: none !important; } }

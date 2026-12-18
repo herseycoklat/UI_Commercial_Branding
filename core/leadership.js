@@ -172,6 +172,7 @@
       CB.save(); drawStrip(); draw();
       var t = list.querySelector("select"); if (t) t.focus();
     };
+    if (CB.finalLocked) add.style.display = "none";
     card.appendChild(add);
     drawStrip(); draw();
     return card;
