@@ -28,9 +28,20 @@
     { S: "S2", p: 5, title: "Value Proposition Canvas", rows: [["s2.p5.insight"], ["s2.p5.jobs", "s2.p5.pains", "s2.p5.gains"], ["s2.p5.products_services", "s2.p5.pain_relievers", "s2.p5.gain_creators"]] },
     { S: "S2", p: 6, title: "Competitor Benchmark Matrix", rows: [["s2.p6.matrix"]] },
     { S: "S3", p: 2, title: "Brand Positioning Statement", rows: [["s3.p2.final"]], hero: true },
-    { S: "S3", p: 5, title: "Promise → Proof", rows: [["s3.p5.promise_proof"]] }
+    { S: "S3", p: 5, title: "Promise → Proof", rows: [["s3.p5.promise_proof"]] },
+    { S: "S4", p: 8, title: "Touchpoint Consistency Matrix", rows: [["s4.p8.matrix"]] },
+    { S: "S4", p: 6, title: "Brand Codes Inventory", rows: [["s4.p6.have", "s4.p6.need"], ["s4.p6.owners", "s4.p6.nologo"]] },
+    { S: "S4", p: 5, title: "Creative Brand Brief", rows: [["s4.p5.objective", "s4.p5.audience"], ["s4.p5.positioning"], ["s4.p5.tone", "s4.p5.mandatory"], ["s4.p5.prohibited", "s4.p5.accessibility"]] },
+    { S: "S5", p: 2, title: "Business Model Canvas", rows: [["s5.p2.kp", "s5.p2.ka", "s5.p2.kr"], ["s5.p2.vp", "s5.p2.cr", "s5.p2.ch", "s5.p2.cs"], ["s5.p2.cost", "s5.p2.rev"], ["s5.p2.sentence"]] },
+    { S: "S5", p: 4, title: "Pricing and survival line", rows: [["s5.p4.rows"], ["s5.p4.line", "s5.p4.survival"]] },
+    { S: "S5", p: 8, title: "Our three bets", rows: [["s5.p8.bets"]] },
+    { S: "S6", p: 4, title: "Customer Journey Map", rows: [["s6.p4.person"], ["s6.p4.journey"], ["s6.p4.fix"]] },
+    { S: "S6", p: 5, title: "Message and Content Matrix", rows: [["s6.p5.main", "s6.p5.ask"], ["s6.p5.reasons"], ["s6.p5.test"]] },
+    { S: "S6", p: 9, title: "KPI Tree", rows: [["s6.p9.target"], ["s6.p9.breakdown", "s6.p9.drivers", "s6.p9.signal"], ["s6.p9.check"]] },
+    { S: "S7", p: 2, title: "Test plan", rows: [["s7.p2.bet", "s7.p2.forwhom"], ["s7.p2.who", "s7.p2.action"], ["s7.p2.prediction", "s7.p2.result"]] },
+    { S: "S7", p: 4, title: "Strategy Revision Log", rows: [["s7.p4.rows"]] },
+    { S: "S7", p: 5, title: "Brand Governance", rows: [["s7.p5.decides", "s7.p5.ask_before"], ["s7.p5.master"], ["s7.p5.never", "s7.p5.adapt"]] }
   ];
-  D.PROTOTYPE_SESSIONS = ["S1", "S2", "S3"];
 
   /* ---------- pembacaan field → blok ---------- */
   var FIELDS = null;
@@ -50,6 +61,7 @@
   function cleanLabel(l) {
     return String(l || "").replace(/\s*\((tambahan app|YOUR VERSION[^)]*|highest total|runner-up[^)]*)\)\s*/gi, " ").replace(/\s*:\s*$/, "").replace(/\s+/g, " ").trim();
   }
+  function norm(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function str(v) { return v == null ? "" : String(v).trim(); }
 
   // Hasil: {kind:"text"|"table"|"kv", label, text?, head?, rows?, items?, hint, empty}
@@ -94,6 +106,12 @@
           b.rows = b.rows.map(function (r) { return r.filter(function (_, j) { return keep[j]; }); });
         }
         b.isEmpty = !b.rows.length;
+        if (f.wbColumns || b.label.split(" · ").length >= 3) b.label = ""; // label = daftar judul kolom → dobel
+        break;
+      case "shown": // teks dari halaman lain milik mahasiswa sendiri + kotak tambahan
+        b.kind = "text";
+        b.text = ((f.from || []).map(function (src) { return CB.shownSource ? CB.shownSource(src) : ""; }).concat([str(v)])).filter(Boolean).join("\n");
+        b.label = b.label.replace(/\s*·\s*(S\d|SESSION).*$/i, "");
         break;
       default:
         b.kind = "text"; b.text = typeof v === "string" ? v.trim() : "";
@@ -224,6 +242,15 @@
     return paginate([[sp[0]]], opts).concat(paginate([[sp[1]]], opts));
   }
 
+  // Petunjuk pengganti untuk slot kosong yang petunjuk aslinya hanya bermakna di dalam app.
+  var HINTS = {
+    "s2.p4.primary": "The audience you design for, and why it scored highest.",
+    "s2.p4.secondary": "The runner-up audience you activate later, and why.",
+    "s3.p2.final": "For [segment] who [insight], [name] is the [category] that [benefit], because [proof].",
+    "s7.p5.master": "One place for the master file of your brand codes, and one version rule.",
+    "s6.p4.person": "A name and one line: who they are, and the moment they first meet you."
+  };
+
   /* ---------- model deck ---------- */
   // mode "ppt": slide core kosong tetap ada (petunjuk abu-abu). mode "pdf": hanya yang terisi.
   D.build = function (mode) {
@@ -237,10 +264,13 @@
           b = Object.assign({}, b, { head: hd }); rows = [0, 1, 2].map(function () { return hd.map(function () { return ""; }); }); }
         return Object.assign({}, b, { rows: rows, placeholder: true, label: (b.label ? b.label + " · " : "") + "BELUM DIISI" });
       }
-      return Object.assign({}, b, { placeholder: true, kind: "text", text: "Belum diisi." + (b.hint ? " " + b.hint : "") });
+      var h = HINTS[b.id] || String(b.hint || "").replace(/^[\s—–-]+|[\s—–-]+$/g, "");
+      h = h.charAt(0).toUpperCase() + h.slice(1);
+      if (/sync|tambahan app|tombol|HTML tool|hlm\.|klik/i.test(h)) h = "";
+      return Object.assign({}, b, { placeholder: true, kind: "text", text: "Belum diisi." + (h ? " " + h : "") });
     }
-    function prep(ids) {
-      return ids.map(function (x) { return D.block(x); }).filter(Boolean)
+    function prep(ids, title) {
+      return ids.map(function (x) { var b = D.block(x); if (b && title && norm(b.label) === norm(title)) b.label = ""; return b; }).filter(Boolean)
         .map(function (b) { return b.isEmpty ? (withEmpty ? placeholder(b) : null) : b; }).filter(Boolean);
     }
 
@@ -256,9 +286,8 @@
     });
 
     D.PAGES.forEach(function (pg) {
-      if (D.PROTOTYPE_SESSIONS.indexOf(pg.S) < 0) return;
       var spec = CB.specs[pg.S], sec = "0" + spec.n + " · " + spec.title;
-      var rows = pg.rows.map(prep).filter(function (r) { return r.length; });
+      var rows = pg.rows.map(function (r) { return prep(r, pg.title); }).filter(function (r) { return r.length; });
       if (!rows.length) return;
       paginate(rows, { hero: pg.hero }).forEach(function (L, i) {
         slides.push({ type: "content", section: sec, title: pg.title + (i ? " (lanjutan)" : ""), L: L, hero: pg.hero });
