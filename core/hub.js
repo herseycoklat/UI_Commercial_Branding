@@ -208,7 +208,7 @@
     // Final Project Dossier (v0.10.0): semua hasil inti dalam satu deck, PPT + PDF
     var dz = U.el("section", { class: "card" });
     dz.appendChild(U.el("h2", { text: "Final Project Dossier" }));
-    dz.appendChild(U.el("p", { class: "lead", text: "Semua yang kamu bangun, dalam satu deck: ringkasan di depan, lalu hasil tiap halaman inti. Unduh sebagai PDF (yang sudah terisi saja) atau PPT (bisa kamu edit dan lanjutkan sendiri)." }));
+    dz.appendChild(U.el("p", { class: "lead", text: "Hasil halaman inti workbook-mu dalam satu deck: ringkasan di depan, lalu hasil tiap halaman inti. Unduh sebagai PDF (yang sudah terisi saja) atau PPT (bisa kamu edit dan lanjutkan sendiri)." }));
     var dzr = U.el("div"); dzr.style.marginTop = "10px";
     dzr.appendChild(U.el("a", { class: "btn primary", href: "dossier.html", text: "Buka Final Project Dossier" }));
     dz.appendChild(dzr);

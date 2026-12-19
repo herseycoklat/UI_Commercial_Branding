@@ -5,7 +5,7 @@
  * Aturan (Fai, 19 Des): identitas hanya di cover; summary hanya memakai teks yang ditulis mahasiswa;
  * isi = hasil, bukan review (tanpa ✓/✗, skor, status Gate, penilai teman, Written Defence);
  * desain netral, satu warna aksen (theme accent1 di PPT, bisa diganti sekali);
- * font isi dihitung per slide supaya mengisi halaman, min 14 pt (tabel min 12 pt); kalau tidak muat → slide lanjutan.
+ * font isi dihitung per slide supaya mengisi halaman, min 13 pt (tabel 11 pt, summary 11 pt); kalau tidak muat → slide lanjutan.
  */
 (function () {
   "use strict";
@@ -17,7 +17,7 @@
   var CW = W - 2 * MX, CH = H - TOP - BOTTOM;
   var ACCENT = "1F4E5F", INK = "1E2328", MUTED = "6B7280", FILL = "F3F4F6", LINE = "D9DCE1";
   var FONT = "Arial";
-  var MAX_PT = 24, MIN_PT = 14, MIN_TABLE_PT = 12, LABEL_PT = 10.5, LH = 1.22;
+  var MAX_PT = 24, MIN_PT = 13, MIN_TABLE_PT = 11, MIN_SUMMARY_PT = 11, LABEL_PT = 10.5, LH = 1.22;
   var PAD = 0.12; // padding dalam kotak
 
   /* ---------- isi dossier: halaman core (prototipe: S1–S3) ---------- */
@@ -55,11 +55,20 @@
   }
   function optLabel(opts, v) {
     var hit = (opts || []).filter(function (o) { return (typeof o === "string" ? o : o.v) === v; })[0];
-    var l = hit ? (typeof hit === "string" ? hit : hit.label) : (v || "");
+    var l = en(hit ? (typeof hit === "string" ? hit : hit.label) : (v || ""));
     return String(l).split(" · ")[0].trim(); // "REAL · nyata (bisa dicek…)" → "REAL"
   }
+  // Template berbahasa Inggris: label app yang berbahasa Indonesia diganti di sini (isi mahasiswa tidak diubah).
+  var EN = {
+    "Biaya": "Cost", "Ikut naik saat audiens bertambah?": "Grows with the audience?", "Sumber uang": "Revenue stream",
+    "Deadline (kapan)": "Deadline", "Janji setelah dikecilkan (tempat, waktu, siapa, seberapa)": "Promise, shrunk until true",
+    "Owner (siapa yang mengerjakan bukti)": "Owner", "Proof (nyata, bernama)": "Proof", "Status bukti": "Proof status",
+    "Tetap": "Fixed", "Turunan / tambahan": "Secondary", "Short name (optional)": "Short name",
+    "Yes: this row is about who owns our name (a check)": "Yes (name check)"
+  };
+  function en(l) { l = String(l || "").trim(); return EN[l] || l; }
   function cleanLabel(l) {
-    return String(l || "").replace(/\s*\((tambahan app|YOUR VERSION[^)]*|highest total|runner-up[^)]*)\)\s*/gi, " ").replace(/\s*:\s*$/, "").replace(/\s+/g, " ").trim();
+    return en(l).replace(/\s*\((tambahan app|YOUR VERSION[^)]*|highest total|runner-up[^)]*)\)\s*/gi, " ").replace(/\s*:\s*$/, "").replace(/\s+/g, " ").trim();
   }
   function norm(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function str(v) { return v == null ? "" : String(v).trim(); }
@@ -190,7 +199,7 @@
   /* ---------- tata letak satu slide: ukuran font seragam, tinggi baris sebanding kebutuhan ---------- */
   function layoutRows(rows, opts) {
     var hasTable = rows.some(function (r) { return r.some(function (b) { return b.kind === "table"; }); });
-    var minPt = hasTable ? MIN_TABLE_PT : MIN_PT;
+    var minPt = opts.minPt || (hasTable ? MIN_TABLE_PT : MIN_PT);
     var maxPt = hasTable ? 18 : (opts.hero ? 30 : MAX_PT);
     for (var pt = maxPt; pt >= minPt; pt -= 0.5) {
       var need = rows.map(function (r) {
@@ -219,24 +228,30 @@
     if (b.kind === "table") {
       if (b.rows.length < 2) return null;
       var m = Math.ceil(b.rows.length / 2);
-      return [Object.assign({}, b, { rows: b.rows.slice(0, m) }), Object.assign({}, b, { rows: b.rows.slice(m), label: b.label ? b.label + " (lanjutan)" : "" })];
+      return [Object.assign({}, b, { rows: b.rows.slice(0, m) }), Object.assign({}, b, { rows: b.rows.slice(m), label: b.label ? b.label + " (continued)" : "" })];
     }
-    var parts = b.text.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+    var parts = b.text.split(/(?<=[.!?;])\s+|\n+/).filter(Boolean);
+    if (parts.length < 2) parts = b.text.split(/\s+/).filter(Boolean); // satu paragraf tanpa titik: pecah per kata
     if (parts.length < 2) return null;
     var half = Math.ceil(parts.length / 2);
-    return [Object.assign({}, b, { text: parts.slice(0, half).join(" ") }), Object.assign({}, b, { text: parts.slice(half).join(" "), label: b.label ? b.label + " (lanjutan)" : "" })];
+    return [Object.assign({}, b, { text: parts.slice(0, half).join(" ") }), Object.assign({}, b, { text: parts.slice(half).join(" "), label: b.label ? b.label + " (continued)" : "" })];
   }
 
   // Satu halaman core → satu slide atau lebih.
   function paginate(rows, opts) {
     var L = layoutRows(rows, opts);
     if (L) return [L];
-    if (rows.length > 1) { // bagi baris ke dua slide
-      var m = Math.ceil(rows.length / 2);
-      return paginate(rows.slice(0, m), opts).concat(paginate(rows.slice(m), opts));
+    if (rows.length > 1) { // isi slide sepenuh mungkin: ambil baris sebanyak yang muat, sisanya ke slide berikut
+      var k = rows.length - 1;
+      while (k > 0 && !layoutRows(rows.slice(0, k), opts)) k--;
+      if (k > 0) return [layoutRows(rows.slice(0, k), opts)].concat(paginate(rows.slice(k), opts));
+      return paginate([rows[0]], opts).concat(paginate(rows.slice(1), opts));
     }
     var r = rows[0];
-    if (r.length > 1) return paginate(r.map(function (b) { return [b]; }), opts);
+    if (r.length > 1) { // baris berdampingan tidak muat: coba dua-dua dulu, baru satu per baris
+      if (r.length > 2) { var pairs = []; for (var q = 0; q < r.length; q += 2) pairs.push(r.slice(q, q + 2)); if (layoutRows([pairs[0]], opts)) return paginate(pairs, opts); }
+      return paginate(r.map(function (b) { return [b]; }), opts);
+    }
     var sp = splitBlock(r[0]);
     if (!sp) { return [{ pt: opts.hero ? 30 : MIN_PT, boxes: [{ b: r[0], x: MX, y: TOP, w: CW, h: CH }], overflow: true }]; }
     return paginate([[sp[0]]], opts).concat(paginate([[sp[1]]], opts));
@@ -262,12 +277,12 @@
         if (f && f.type === "table") rows = f.rows.map(function (r) { return [r.label].concat(f.columns.map(function () { return ""; })); });
         else { var hd = ((f && f.itemFields) || []).map(function (x) { return cleanLabel(x.label).replace(/\s*\([^)]*\)/g, ""); });
           b = Object.assign({}, b, { head: hd }); rows = [0, 1, 2].map(function () { return hd.map(function () { return ""; }); }); }
-        return Object.assign({}, b, { rows: rows, placeholder: true, label: (b.label ? b.label + " · " : "") + "BELUM DIISI" });
+        return Object.assign({}, b, { rows: rows, placeholder: true, label: (b.label ? b.label + " · " : "") + "NOT FILLED YET" });
       }
       var h = HINTS[b.id] || String(b.hint || "").replace(/^[\s—–-]+|[\s—–-]+$/g, "");
       h = h.charAt(0).toUpperCase() + h.slice(1);
       if (/sync|tambahan app|tombol|HTML tool|hlm\.|klik/i.test(h)) h = "";
-      return Object.assign({}, b, { placeholder: true, kind: "text", text: "Belum diisi." + (h ? " " + h : "") });
+      return Object.assign({}, b, { placeholder: true, kind: "text", text: "Not filled yet." + (h ? " " + h : "") });
     }
     function prep(ids, title) {
       return ids.map(function (x) { var b = D.block(x); if (b && title && norm(b.label) === norm(title)) b.label = ""; return b; }).filter(Boolean)
@@ -282,7 +297,7 @@
     [["Summary", "The brand on one page", sum1], ["Summary", "The project in one story", sum2]].forEach(function (s) {
       var rows = s[2].map(prep).filter(function (r) { return r.length; });
       if (!rows.length) return;
-      paginate(rows, {}).forEach(function (L, i) { slides.push({ type: "content", section: s[0], title: s[1] + (i ? " (lanjutan)" : ""), L: L }); });
+      paginate(rows, { minPt: MIN_SUMMARY_PT }).forEach(function (L, i) { slides.push({ type: "content", section: s[0], title: s[1] + (i ? " (continued)" : ""), L: L }); });
     });
 
     D.PAGES.forEach(function (pg) {
@@ -290,7 +305,7 @@
       var rows = pg.rows.map(function (r) { return prep(r, pg.title); }).filter(function (r) { return r.length; });
       if (!rows.length) return;
       paginate(rows, { hero: pg.hero }).forEach(function (L, i) {
-        slides.push({ type: "content", section: sec, title: pg.title + (i ? " (lanjutan)" : ""), L: L, hero: pg.hero });
+        slides.push({ type: "content", section: sec, title: pg.title + (i ? " (continued)" : ""), L: L, hero: pg.hero });
       });
     });
 
@@ -300,8 +315,8 @@
     var pp = CB.getField("S3", "s3.p5.promise_proof"), open = ((pp && pp.items) || []).filter(function (it) { return it.status === "planned" || it.status === "unknown"; });
     if (open.length) next.push([{ kind: "table", label: "Promises still to prove", head: ["PROMISE", "STATUS", "WHAT HAPPENS NEXT"],
       rows: open.map(function (it) { return [str(it.promise), it.status === "planned" ? "PLANNED" : "UNKNOWN", it.status === "planned" ? [str(it.owner), str(it.deadline)].filter(Boolean).join(" · ") : str(it.shrunk)]; }) }]);
-    if (next.length) paginate(next, {}).forEach(function (L, i) { slides.push({ type: "content", section: "Next steps", title: "What happens next" + (i ? " (lanjutan)" : ""), L: L }); });
-    else if (withEmpty) slides.push({ type: "content", section: "Next steps", title: "What happens next", L: layoutRows([[{ kind: "text", label: "Next steps", text: "Belum diisi. Tulis apa yang belum terbukti, siapa yang mengerjakan, dan kapan.", placeholder: true }]], {}) });
+    if (next.length) paginate(next, {}).forEach(function (L, i) { slides.push({ type: "content", section: "Next steps", title: "What happens next" + (i ? " (continued)" : ""), L: L }); });
+    else if (withEmpty) slides.push({ type: "content", section: "Next steps", title: "What happens next", L: layoutRows([[{ kind: "text", label: "Next steps", text: "Not filled yet. What is still unproven, who works on it, and by when.", placeholder: true }]], {}) });
     return slides;
   };
 

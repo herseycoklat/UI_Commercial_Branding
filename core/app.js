@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "0.9.5";
+  var APP_VERSION = "0.10.0";
   var SCHEMA = "cb-student/1";
   var KEY_ACTIVE = "cb_active_nim";
   var KEY_PREFIX = "cb_student_";
@@ -329,7 +329,7 @@
   }
   CB.finalLockText = function () {
     var fl = (CB.config && CB.config.final_lock) || {};
-    return fl.message || "<b>Kelas sudah selesai, workbook dikunci.</b> Isian tidak bisa diubah lagi. Kamu tetap bisa membuka file JSON-mu lewat <b>Lanjutkan dari file</b> di halaman utama, lalu mengunduh PDF lewat <b>Cetak / Simpan PDF</b> di halaman tiap sesi.";
+    return fl.message || "<b>Kelas sudah selesai, workbook dikunci.</b> Isian tidak bisa diubah lagi. Kamu tetap bisa membuka file JSON-mu lewat <b>Lanjutkan dari file</b> di halaman utama, mengunduh <b>Final Project Dossier</b> (PPT dan PDF) dari halaman utama, dan mengunduh PDF per sesi lewat <b>Cetak / Simpan PDF</b>.";
   };
 
   /* ---------- config & rilis ---------- */
