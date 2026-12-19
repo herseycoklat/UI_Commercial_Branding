@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Project Dossier</title>
+<link rel="stylesheet" href="core/style.css?v=0.9.5">
+<style>
+  :root { --dz-accent:#1F4E5F; --dz-ink:#1E2328; --dz-muted:#6B7280; --dz-fill:#F3F4F6; --dz-line:#D9DCE1; }
+  .dz-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0 16px; }
+  .dz-note { font-size:14px; color:#555; max-width:860px; }
+  #dz-deck { display:flex; flex-direction:column; gap:18px; align-items:center; }
+  .dz-frame { width:100%; max-width:960px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.15); background:#fff; }
+  .dz-slide { position:relative; width:13.333in; height:7.5in; background:#fff; color:var(--dz-ink);
+    font-family:Arial,'Liberation Sans',Helvetica,sans-serif; transform-origin:0 0; overflow:hidden; box-sizing:border-box; }
+  .dz-sec { position:absolute; left:.55in; top:.35in; font-size:11pt; font-weight:bold; letter-spacing:.06em; color:var(--dz-accent); text-transform:uppercase; }
+  .dz-title { position:absolute; left:.55in; top:.62in; width:12.2in; font-size:28pt; font-weight:bold; line-height:1.1; }
+  .dz-rule { position:absolute; left:.55in; top:1.27in; width:12.233in; border-top:1px solid var(--dz-line); }
+  .dz-box { position:absolute; background:var(--dz-fill); box-sizing:border-box; overflow:hidden; }
+  .dz-tablebox { background:transparent; }
+  .dz-label { font-size:10.5pt; font-weight:bold; color:var(--dz-accent); text-transform:uppercase; padding:.06in .12in 0; height:.25in; box-sizing:border-box; line-height:1.3; }
+  .dz-tablebox .dz-label { padding:0; }
+  .dz-text { padding:.12in; line-height:1.22; white-space:normal; }
+  .dz-hero { font-weight:bold; }
+  .dz-ph { color:#9CA3AF; font-style:italic; }
+  .dz-table { border-collapse:collapse; width:100%; table-layout:fixed; line-height:1.22; }
+  .dz-table th { background:var(--dz-accent); color:#fff; text-align:left; font-weight:bold; }
+  .dz-table th, .dz-table td { border:.75pt solid var(--dz-line); padding:.05in .07in; vertical-align:top; word-wrap:break-word; }
+  .dz-rowh { font-weight:bold; }
+  .dz-num { position:absolute; right:.55in; bottom:.13in; font-size:10pt; color:var(--dz-muted); }
+  .dz-coverbar { position:absolute; left:0; top:0; width:.35in; height:7.5in; background:var(--dz-accent); }
+  .dz-coverkick { position:absolute; left:1.1in; top:1.6in; font-size:14pt; font-weight:bold; letter-spacing:.06em; color:var(--dz-accent); }
+  .dz-covertitle { position:absolute; left:1.1in; top:2.1in; width:11.2in; font-size:48pt; font-weight:bold; line-height:1.1; }
+  .dz-covermeta { position:absolute; left:1.1in; top:4.6in; font-size:18pt; line-height:1.4; }
+  #print-root { display:block !important; padding:0 16px 40px; }
+  @media print {
+    @page { size:13.333in 7.5in; margin:0; }
+    html, body { margin:0 !important; padding:0 !important; background:#fff !important; }
+    #print-root { padding:0 !important; }
+    #dz-deck { display:block; gap:0; }
+    .dz-frame { max-width:none; width:13.333in; height:7.5in !important; box-shadow:none; overflow:hidden; break-after:page; page-break-after:always; }
+    .dz-frame:last-child { break-after:auto; page-break-after:auto; }
+    .dz-slide { transform:none !important; }
+  }
+  .dz-slide, .dz-table th, .dz-coverbar, .dz-box { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar" id="topbar"></header>
+  <main id="main">
+    <section class="card">
+      <h2>Final Project Dossier</h2>
+      <p class="dz-note">Semua yang kamu bangun di workbook, dalam satu deck: ringkasan di depan, lalu hasil tiap halaman inti. <b>PDF</b> hanya berisi yang sudah kamu isi. <b>PPT</b> berisi semua halaman inti, termasuk yang masih kosong (dengan petunjuk abu-abu), supaya bisa kamu lanjutkan sendiri. Ringkasan di PPT tidak ikut berubah kalau kamu mengedit slide lain.</p>
+      <div class="dz-bar">
+        <button class="btn primary" id="dz-ppt" type="button">Unduh PPT</button>
+        <button class="btn" id="dz-pdf" type="button">Unduh PDF</button>
+        <span class="small muted" id="dz-msg"></span>
+      </div>
+      <div class="small muted">Pratinjau di bawah = isi PDF. Prototipe: S1–S3.</div>
+    </section>
+  </main>
+</div>
+<div id="print-root"><div id="dz-deck"></div></div>
+<script src="core/app.js?v=0.9.5"></script>
+<script src="core/show.js?v=0.9.5"></script>
+<script src="sessions/s1.js?v=0.9.5"></script>
+<script src="sessions/s2.js?v=0.9.5"></script>
+<script src="sessions/s3.js?v=0.9.5"></script>
+<script src="sessions/s4.js?v=0.9.5"></script>
+<script src="sessions/s5.js?v=0.9.5"></script>
+<script src="sessions/s6.js?v=0.9.5"></script>
+<script src="sessions/s7.js?v=0.9.5"></script>
+<script src="sessions/s8.js?v=0.9.5"></script>
+<script src="core/dossier.js?v=0.1"></script>
+<script>
+(function () {
+  var CB = window.CB, D = CB.dossier;
+  CB.loadConfig().then(function () {
+    var nim = CB.activeNim();
+    CB.data = nim ? CB.loadLocal(nim) : null;
+    if (!CB.data) { location.href = "index.html"; return; }
+    if (CB.applyShow) Object.keys(CB.specs).forEach(function (k) { CB.applyShow(CB.specs[k]); });
+    CB.renderTopbar(document.getElementById("topbar"), "Final Project Dossier");
+    var host = document.getElementById("dz-deck"), tmp = document.createElement("div");
+    function draw() {
+      D.renderHTML(tmp, D.build("pdf"));
+      host.innerHTML = "";
+      [].slice.call(tmp.children).forEach(function (s) {
+        var fr = document.createElement("div"); fr.className = "dz-frame"; fr.appendChild(s); host.appendChild(fr);
+      });
+      fit();
+    }
+    function fit() {
+      [].forEach.call(host.querySelectorAll(".dz-frame"), function (fr) {
+        var s = fr.firstChild, k = fr.clientWidth / s.offsetWidth;
+        s.style.transform = "scale(" + k + ")"; fr.style.height = (s.offsetHeight * k) + "px";
+      });
+    }
+    window.addEventListener("resize", fit);
+    window.addEventListener("beforeprint", function () { [].forEach.call(host.querySelectorAll(".dz-frame"), function (fr) { fr.firstChild.style.transform = "none"; fr.style.height = "auto"; }); });
+    window.addEventListener("afterprint", fit);
+    draw();
+    var msg = document.getElementById("dz-msg");
+    document.getElementById("dz-pdf").onclick = function () { window.print(); };
+    document.getElementById("dz-ppt").onclick = function () {
+      msg.textContent = "Menyiapkan PPT…";
+      D.toPptx(D.build("ppt"), D.fileBase()).then(function () { msg.textContent = "PPT terunduh."; }, function (e) { msg.textContent = "Gagal membuat PPT: " + e.message; });
+    };
+  });
+})();
+</script>
+</body>
+</html>
