@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "0.10.0";
+  var APP_VERSION = "0.10.1";
   var SCHEMA = "cb-student/1";
   var KEY_ACTIVE = "cb_active_nim";
   var KEY_PREFIX = "cb_student_";
@@ -310,7 +310,7 @@
   }
   function applyFinalLock() {
     var fl = CB.config && CB.config.final_lock, t = fl && fl.from ? Date.parse(fl.from) : NaN;
-    CB.finalLocked = !isNaN(t) && Date.now() >= t;
+    CB.finalLocked = !isNaN(t) && Date.now() >= t && !CB.finalExempt(CB.activeNim());
     if (!CB.finalLocked) return;
     document.documentElement.classList.add("final-lock");
     lockTree(document.body);
@@ -327,6 +327,11 @@
       }, true);
     });
   }
+  // Pengecualian per NIM (Fai, 22 Des): final_lock.exempt_nims = ["NIM", ...] → mahasiswa itu tetap bisa mengisi dan Submit.
+  CB.finalExempt = function (nim) {
+    var ex = (CB.config && CB.config.final_lock && CB.config.final_lock.exempt_nims) || [];
+    return !!nim && ex.map(String).indexOf(String(nim)) >= 0;
+  };
   CB.finalLockText = function () {
     var fl = (CB.config && CB.config.final_lock) || {};
     return fl.message || "<b>Kelas sudah selesai, workbook dikunci.</b> Isian tidak bisa diubah lagi. Kamu tetap bisa membuka file JSON-mu lewat <b>Lanjutkan dari file</b> di halaman utama, mengunduh <b>Final Project Dossier</b> (PPT dan PDF) dari halaman utama, dan mengunduh PDF per sesi lewat <b>Cetak / Simpan PDF</b>.";
@@ -475,8 +480,10 @@
     var nim = d.identifier.nim, local = CB.loadLocal(nim);
     function go() {
       CB.backupLocal(nim, "sebelum impor file (disimpan " + d.saved_at + ")");
+      var wasLocked = CB.finalLocked;
       CB.data = d; CB.setActive(nim); saveNow(true);
       lsSet(KEY_EXPORTED + nim, CB.data.saved_at);
+      if (wasLocked && CB.finalExempt(nim)) location.reload(); // NIM yang dikecualikan: muat ulang tanpa kunci
     }
     var older = !!(local && local.saved_at && d.saved_at && new Date(d.saved_at).getTime() < new Date(local.saved_at).getTime());
     var lc = local ? CB.filledCounts(local) : {}, fc = CB.filledCounts(d), more = [];

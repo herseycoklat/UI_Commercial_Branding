@@ -5,7 +5,11 @@
   "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSfk2kFTHaMPj-MEhDffyNrt4SKLEBoeQMwWANR8ntMyDqWP3g/viewform",
   "final_lock": {
     "from": "2026-12-18T00:00:00+07:00",
-    "note": "Sejak tanggal ini semua isian hanya-baca: mahasiswa hanya bisa membuka file JSON dan Cetak / Simpan PDF. Hapus blok ini (atau mundurkan tanggalnya) untuk membuka kembali."
+    "note": "Sejak tanggal ini semua isian hanya-baca: mahasiswa hanya bisa membuka file JSON dan Cetak / Simpan PDF. Hapus blok ini (atau mundurkan tanggalnya) untuk membuka kembali.",
+    "exempt_nims": [
+      "2306217424"
+    ],
+    "exempt_note": "NIM yang tetap boleh mengisi dan Submit meski kunci final aktif. 2306217424 = Dhia Aina (dibuka 22 Des atas permintaan Fai)."
   },
   "sessions": {
     "S1": {
