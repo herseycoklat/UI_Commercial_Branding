@@ -77,7 +77,7 @@
   function finalEntry(main) {
     var card = U.el("section", { class: "card", id: "impor" });
     card.appendChild(U.el("h2", { text: "Buka file kerjamu" }));
-    card.appendChild(U.el("p", { class: "lead", text: "Kelas sudah selesai. Pilih file .json terakhir yang kamu unduh dari app ini. Isinya bisa kamu baca dan unduh sebagai PDF per sesi, tapi tidak bisa diubah." }));
+    card.appendChild(U.el("p", { class: "lead", text: "Kelas sudah selesai. Pilih file .json terakhir yang kamu unduh dari app ini. Isinya bisa kamu baca dan unduh sebagai PDF. Kalau dosen sudah membuka aksesmu, isian bisa kamu ubah lagi setelah file dibuka." }));
     var row = U.el("div"); row.style.marginTop = "12px";
     row.appendChild(importButton("Buka file (.json)"));
     card.appendChild(row);
